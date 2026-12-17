@@ -1,0 +1,6 @@
+{
+  "name": "Monolith Audio",
+  "description": "A minimal, modern YouTube Music Player web app for organizing and playing YouTube videos and playlists.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
