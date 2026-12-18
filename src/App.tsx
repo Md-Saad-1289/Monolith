@@ -2,7 +2,9 @@ import {AlertCircle, User} from 'lucide-react';
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {BottomNav} from './components/BottomNav';
 import {MiniPlayer} from './components/MiniPlayer';
+import {OfflineBanner} from './components/OfflineBanner';
 import {PlayerStage} from './components/PlayerStage';
+import {PWAInstallButton} from './components/PWAInstallButton';
 import {useMediaSession} from './hooks/useMediaSession';
 import {LiveTrackInfo, useYouTubePlayer} from './hooks/useYouTubePlayer';
 import {AddPage} from './pages/AddPage';
@@ -60,13 +62,17 @@ export default function App() {
     };
   }, []);
 
-  // Sync dark class on <html>
+  // Sync dark class on <html> and PWA theme-color meta tag
   useEffect(() => {
     const root = document.documentElement;
     if (theme === 'dark') {
       root.classList.add('dark');
     } else {
       root.classList.remove('dark');
+    }
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', theme === 'dark' ? '#0A0A0C' : '#F7F7F9');
     }
   }, [theme]);
 
@@ -384,21 +390,24 @@ export default function App() {
               <span>Monolith</span>
             </button>
 
-            <button
-              type="button"
-              onClick={() => setActiveTab('settings')}
-              aria-label="Open settings and profile"
-              aria-current={activeTab === 'settings' ? 'page' : undefined}
-              className={`min-h-[44px] min-w-[44px] -mr-2 flex items-center justify-center rounded-full transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF3B4E] ${
-                activeTab === 'settings'
-                  ? 'text-[#E11D38] dark:text-[#FF3B4E]'
-                  : 'text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white'
-              }`}
-            >
-              <span className="w-8 h-8 rounded-full bg-neutral-200 dark:bg-[#1B1B22] border border-black/8 dark:border-white/10 flex items-center justify-center">
-                <User size={16} strokeWidth={1.85} />
-              </span>
-            </button>
+            <div className="flex items-center gap-2 shrink-0">
+              <PWAInstallButton />
+              <button
+                type="button"
+                onClick={() => setActiveTab('settings')}
+                aria-label="Open settings and profile"
+                aria-current={activeTab === 'settings' ? 'page' : undefined}
+                className={`min-h-[44px] min-w-[44px] -mr-2 flex items-center justify-center rounded-full transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF3B4E] ${
+                  activeTab === 'settings'
+                    ? 'text-[#E11D38] dark:text-[#FF3B4E]'
+                    : 'text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 dark:hover:text-white'
+                }`}
+              >
+                <span className="w-8 h-8 rounded-full bg-neutral-200 dark:bg-[#1B1B22] border border-black/8 dark:border-white/10 flex items-center justify-center">
+                  <User size={16} strokeWidth={1.85} />
+                </span>
+              </button>
+            </div>
           </div>
         </header>
 
@@ -407,6 +416,7 @@ export default function App() {
             activeItem ? 'pb-30' : 'pb-18'
           }`}
         >
+          <OfflineBanner />
           {dbError && (
             <div
               role="alert"
